@@ -1,0 +1,56 @@
+{
+  "publication": "bulletin-stop-notice",
+  "expected_cursor": 1,
+  "changes": [
+    {
+      "id": "pause-bulletin-001",
+      "kind": "block",
+      "op": "put",
+      "body": {
+        "scope": "embankment-desk",
+        "target": "bulletin-001",
+        "valid_from": "2030-06-05T14:00:00Z"
+      }
+    },
+    {
+      "id": "pause-bulletin-132",
+      "kind": "block",
+      "op": "put",
+      "body": {
+        "scope": "embankment-desk",
+        "target": "bulletin-132",
+        "valid_from": "2030-06-05T14:00:00Z"
+      }
+    },
+    {
+      "id": "pause-bulletin-137",
+      "kind": "block",
+      "op": "put",
+      "body": {
+        "scope": "embankment-desk",
+        "target": "bulletin-137",
+        "valid_from": "2030-06-05T14:00:00Z"
+      }
+    },
+    {
+      "id": "pause-bulletin-150",
+      "kind": "block",
+      "op": "put",
+      "body": {
+        "scope": "embankment-desk",
+        "target": "bulletin-150",
+        "valid_from": "2030-06-05T14:00:00Z"
+      }
+    },
+    {
+      "id": "bulletin-incomplete",
+      "kind": "bulletin",
+      "op": "put",
+      "body": {
+        "scope": "embankment-desk",
+        "label": "",
+        "attributes": {}
+      }
+    }
+  ]
+}

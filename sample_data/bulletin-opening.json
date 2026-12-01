@@ -1,0 +1,197 @@
+{
+  "publication": "bulletin-opening-sheet",
+  "expected_cursor": 0,
+  "changes": [
+    {
+      "id": "bulletin-001",
+      "kind": "bulletin",
+      "op": "put",
+      "body": {
+        "label": "River gate pressure bulletin",
+        "text": "River station confirms rising gate pressure during night shift",
+        "scope": "embankment-desk",
+        "attributes": {
+          "issued_at": "2030-06-05T13:58:00Z",
+          "expires_at": "2030-06-05T15:45:00Z",
+          "severity": 5,
+          "quality": "verified",
+          "zone": "east-weir",
+          "incident": "gate-shear-a",
+          "station": "WB-03"
+        },
+        "terms": [
+          "river"
+        ]
+      }
+    },
+    {
+      "id": "bulletin-004",
+      "kind": "bulletin",
+      "op": "put",
+      "body": {
+        "label": "River gate pressure bulletin / exception",
+        "text": "River station confirms rising gate pressure during night shift",
+        "scope": "embankment-desk",
+        "attributes": {
+          "issued_at": "2030-06-05T13:58:00Z",
+          "expires_at": "2030-06-05T15:45:00Z",
+          "severity": 5,
+          "quality": "uncorroborated",
+          "zone": "east-weir",
+          "incident": "gate-shear-a",
+          "station": "WB-03"
+        },
+        "terms": [
+          "river"
+        ]
+      }
+    },
+    {
+      "id": "bulletin-010",
+      "kind": "bulletin",
+      "op": "put",
+      "body": {
+        "label": "River gate pressure bulletin / affiliate only",
+        "text": "River station confirms rising gate pressure during night shift",
+        "scope": "embankment-desk",
+        "attributes": {
+          "issued_at": "2030-06-05T13:58:00Z",
+          "expires_at": "2030-06-05T15:45:00Z",
+          "severity": 5,
+          "quality": "verified",
+          "zone": "east-weir",
+          "incident": "gate-shear-a",
+          "station": "WB-03"
+        },
+        "groups": [
+          "regional-supervisor"
+        ]
+      }
+    },
+    {
+      "id": "bulletin-018",
+      "kind": "bulletin",
+      "op": "put",
+      "body": {
+        "label": "River gate pressure bulletin / next schedule",
+        "text": "River station confirms rising gate pressure during night shift",
+        "scope": "embankment-desk",
+        "attributes": {
+          "issued_at": "2030-06-05T13:58:00Z",
+          "expires_at": "2030-06-05T15:45:00Z",
+          "severity": 5,
+          "quality": "verified",
+          "zone": "east-weir",
+          "incident": "gate-shear-a",
+          "station": "WB-03"
+        },
+        "valid_from": "2030-06-07T09:00:00Z"
+      }
+    },
+    {
+      "id": "bulletin-025",
+      "kind": "bulletin",
+      "op": "put",
+      "body": {
+        "label": "River gate pressure bulletin / previous schedule",
+        "text": "River station confirms rising gate pressure during night shift",
+        "scope": "embankment-desk",
+        "attributes": {
+          "issued_at": "2030-06-05T13:58:00Z",
+          "expires_at": "2030-06-05T15:45:00Z",
+          "severity": 5,
+          "quality": "verified",
+          "zone": "east-weir",
+          "incident": "gate-shear-a",
+          "station": "WB-03"
+        },
+        "valid_until": "2030-06-05T13:58:00Z"
+      }
+    },
+    {
+      "id": "bulletin-031",
+      "kind": "bulletin",
+      "op": "put",
+      "body": {
+        "label": "River gate pressure bulletin / neighboring region",
+        "text": "River station confirms rising gate pressure during night shift",
+        "scope": "separate-branch",
+        "attributes": {
+          "issued_at": "2030-06-05T13:58:00Z",
+          "expires_at": "2030-06-05T15:45:00Z",
+          "severity": 5,
+          "quality": "verified",
+          "zone": "east-weir",
+          "incident": "gate-shear-a",
+          "station": "WB-03"
+        }
+      }
+    },
+    {
+      "id": "bulletin-132",
+      "kind": "bulletin",
+      "op": "put",
+      "body": {
+        "label": "Follow-up river gate release",
+        "text": "River station confirms rising gate pressure during night shift",
+        "scope": "embankment-desk",
+        "attributes": {
+          "issued_at": "2030-06-05T13:58:00Z",
+          "expires_at": "2030-06-05T15:45:00Z",
+          "severity": 4,
+          "quality": "verified",
+          "zone": "east-weir",
+          "incident": "gate-shear-a",
+          "station": "WB-03"
+        },
+        "terms": [
+          "river"
+        ]
+      }
+    },
+    {
+      "id": "bulletin-137",
+      "kind": "bulletin",
+      "op": "put",
+      "body": {
+        "label": "River tidal reach bulletin",
+        "text": "River station confirms rising gate pressure during night shift",
+        "scope": "embankment-desk",
+        "attributes": {
+          "issued_at": "2030-06-05T13:58:00Z",
+          "expires_at": "2030-06-05T15:45:00Z",
+          "severity": 4,
+          "quality": "verified",
+          "zone": "tidal-reach",
+          "incident": "tide-spill-b",
+          "station": "WB-10"
+        },
+        "terms": [
+          "river"
+        ]
+      }
+    },
+    {
+      "id": "bulletin-150",
+      "kind": "bulletin",
+      "op": "put",
+      "body": {
+        "label": "River level verification",
+        "text": "River station confirms rising gate pressure during night shift",
+        "scope": "embankment-desk",
+        "attributes": {
+          "issued_at": "2030-06-05T13:58:00Z",
+          "expires_at": "2030-06-05T15:45:00Z",
+          "severity": 3,
+          "quality": "verified",
+          "zone": "east-weir",
+          "incident": "drain-echo-c",
+          "station": "WB-03"
+        },
+        "terms": [
+          "river"
+        ]
+      }
+    }
+  ]
+}
