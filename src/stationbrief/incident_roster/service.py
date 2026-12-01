@@ -1,4 +1,5 @@
 from collections import Counter
+from dataclasses import replace
 from .contracts import Selection, category, eligible, list_rejections
 
 
@@ -7,7 +8,9 @@ def selected_item(finding, *, citation=False):
     row = value.row
     output = {'id': value.identity, 'label': row['label'], 'channels': list(value.channels),
               'value': finding.operational, 'source': finding.source, 'evidence': finding.facts or {},
-              'matched_terms': sorted(value.terms)}
+              'matched_terms': sorted(value.terms), 'signature': finding.signature}
+    if finding.prior_severity is not None:
+        output['prior_severity'] = finding.prior_severity
     if citation:
         output['quote'] = row.get('text', '')
         output['span'] = row.get('attributes', {}).get('span')
@@ -15,9 +18,16 @@ def selected_item(finding, *, citation=False):
 
 
 def choose(findings, request, metadata, runtime):
-    rejections = list_rejections(findings)
-    approved = eligible(findings)
-    ordered, measures = rank(approved, request, metadata, runtime)
+    states = runtime.get('signature_states') or {}
+    offered = set(runtime.get('offered') or ())
+    inspected = []
+    for finding in findings:
+        status, prior = states.get(finding.candidate.identity, ('pending', None))
+        inspected.append(replace(finding, signature=status, prior_severity=prior))
+    rejections = list_rejections(inspected)
+    signed = [finding for finding in inspected if finding.eligible and finding.signature == 'signed']
+    approved = [finding for finding in inspected if finding.eligible and finding.signature != 'signed']
+    ordered, measures = rank(approved, request, metadata, {'offered': offered})
     unique = []
     keys = set()
     for item in ordered:
@@ -27,7 +37,9 @@ def choose(findings, request, metadata, runtime):
         unique.append(item)
         if len(unique) == request.limit:
             break
-    evidence = dict(measures, eligible_count=len(approved), unique_selected=len(unique))
+    evidence = dict(measures, eligible_count=len(approved), unique_selected=len(unique),
+                    already_signed=len(signed),
+                    relisted=sum(1 for item in unique if item.signature == 'relisted'))
     return Selection(tuple(unique), rejections, evidence)
 
 
@@ -50,10 +62,17 @@ def decision_envelope(selection, request, view, retrieval):
 
 
 def rank(bulletins, request, metadata, runtime):
+    offered = runtime.get('offered') or set()
+
     def priority(note):
         severity = note.facts['severity']
         age = note.operational
-        return (-int(severity >= 4 and age <= 25), -severity, age, -note.candidate.strength, note.candidate.identity)
+        # A still-valid unread bulletin already offered to this shift keeps its
+        # seat for the handover, but an emergency this shift has not seen yet
+        # cannot wait for the next shift and takes precedence.
+        unseen_emergency = int(severity >= 4 and age <= 25 and note.candidate.identity not in offered)
+        carried = int(severity >= 4 and age <= 25) + int(note.candidate.identity in offered)
+        return (-unseen_emergency, -carried, -severity, age, -note.candidate.strength, note.candidate.identity)
     queue = sorted(bulletins, key=priority)
     stations = Counter()
     incident_ids = set()
@@ -94,7 +113,8 @@ def review_offer(selection, request):
             operational_data['emergency_desk'] = evidence['watch_escalation']
         if 'forecast_zone' in evidence:
             operational_data['zone'] = evidence['forecast_zone']
-        state.append({'choice':bank, 'availability_basis':selected.source, 'handover':operational_data})
+        state.append({'choice':bank, 'availability_basis':selected.source, 'signature':selected.signature,
+                      'handover':operational_data})
     return {'offered':len(inspected), 'handover_ready':not duplicate_ids and all(item['handover'] for item in state),
             'first_action': state[0]['handover'].get('zone'), 'offer_notes':state}
 

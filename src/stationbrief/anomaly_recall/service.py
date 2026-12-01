@@ -91,6 +91,28 @@ def retrieve(view, request, groups):
                  'headline': lexical(rows, keywords, excluded)}), {'subscribed_zones': sorted(watched)}
 
 
+def carry(candidates, rows, identities, excluded=()):
+    """Keep still-live bulletins from an earlier slate in the candidate pool.
+
+    A continuation must be able to hand back an unread bulletin the shift was
+    already shown, even when the follow-up wording no longer matches it.  The
+    follow-up's own exclusions still win, so a term the editor removed on
+    purpose does not come back through the carry channel.
+    """
+    present = {hit.identity for hit in candidates}
+    by_id = {row['id']: row for row in rows}
+    extra = []
+    for identity in identities:
+        row = by_id.get(identity)
+        if row is None or identity in present:
+            continue
+        if excluded and excluded.intersection(text_counts(content(row))):
+            continue
+        present.add(identity)
+        extra.append(Candidate(row, 0.5, ('carry',), frozenset()))
+    return [*candidates, *extra]
+
+
 def recall_channel_receipt(candidates, view):
     sources = Counter()
     admission_pairs = set()

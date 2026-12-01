@@ -24,6 +24,13 @@ docker compose exec -T app stationbrief publish --from sample_data/bulletin-chan
 docker compose exec -T app stationbrief switch --generation 1 --cursor 2
 ```
 
+目录更正后凭原交班回执续办：把上一次 `brief-watch` 输出里的 `receipt` 传给下一次查询，请求体加 `"conversation": "<回执号>"`，或本地 CLI 加 `--conversation <回执号>`。返回的清单会跳过本班次已签的简报，并把风险升级的已签简报重新列为 `relisted`。
+
+```sh
+docker compose exec -T app stationbrief brief-watch --from sample_data/first-bulletin-request.json --groups bulletin-desk
+docker compose exec -T app stationbrief brief-watch --from next-request.json --groups bulletin-desk --conversation <上一次的 receipt>
+```
+
 `publish` 接受 `--from -` 读取标准输入。退出码 2 表示业务字段无法验证，3 表示游标或幂等标记冲突，4 表示输入文件或状态库不可用。JSON 回执的主列表为 `watch_briefing`。在已有数据的库中发布时，应先读取 `status` 并更新变更单里的 `expected_cursor`。
 
 本地 Python 3.12 也可直接运行 `pip install -r requirements.txt`、`pip install --no-deps -e .`、`stationbrief seed` 和 `stationbrief demo`。默认数据库路径 `state/stationbrief.sqlite`，可用环境变量 `APP_DB` 或 CLI `--db` 指定。

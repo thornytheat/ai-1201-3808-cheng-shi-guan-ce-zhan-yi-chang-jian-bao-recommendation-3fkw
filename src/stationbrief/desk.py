@@ -3,9 +3,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from .settings import REQUEST_FIELDS
 from .watch_preferences.contracts import InputProblem, key
-from .watch_preferences.service import classified_intent, parse
+from .watch_preferences.service import classified_intent, parse, with_context
 from .bulletin_editions.service import Editions
-from .anomaly_recall.service import recall_channel_receipt, retrieve
+from .anomaly_recall.service import carry, query_terms, recall_channel_receipt, retrieve, universe
 from .station_visibility.service import duty_review, evaluate
 from .incident_roster.contracts import Principal
 from .incident_roster.service import approval_deadline, choose, decision_envelope, review_offer, verify_handover
@@ -42,23 +42,47 @@ class Desk:
             raise InputProblem('clock_override_requires_operator', 'at')
         with self.editions.connection(write=True) as con:
             view = self.editions.view(con, request.at, request.scope)
-            identity, prior = journal.check_replay(con, request, principal, view, payload)
+
+            root = None
+            if request.conversation is not None:
+                root = journal.conversation_root(con, request.conversation, principal, request.scope)
+                if root is None:
+                    raise InputProblem('unknown_conversation', 'conversation')
+
+            identity, prior = journal.check_replay(con, request, principal, view, payload, conversation=root)
             if prior is not None:
+                if root is not None:
+                    return journal.refresh_standing(con, prior, principal, request.scope, view, request.at)
                 return prior
+            offered = journal.conversation_offers(con, root, principal, request.scope) if root else ()
+            if root:
+                inherited = journal.conversation_text(con, root, principal, request.scope)
+                if inherited:
+                    request = with_context(request, inherited)
 
             candidates, metadata = retrieve(request=request, view=view, groups=principal.groups)
+            if offered:
+                _, excluded = query_terms(request)
+                candidates = carry(candidates, tuple(universe(view, request, principal.groups)),
+                                   offered, excluded)
 
             metadata['intent'] = classified_intent(request)
             metadata['source_tally'] = recall_channel_receipt(candidates, view)
             findings = evaluate(candidates, view, request, principal.groups)
             metadata['intake_review'] = duty_review(findings, request)
-            chosen = choose(findings, request, metadata, {})
+            states = journal.signature_states(con, principal, request.scope, findings, conversation=root)
+            chosen = choose(findings, request, metadata,
+                            {'signature_states': states, 'offered': offered})
             decision = decision_envelope(chosen, request, view, metadata)
             decision['handover'] = review_offer(chosen, request)
             decision['handover_check'] = verify_handover(decision)
             decision['decision_window'] = approval_deadline(decision)
+            if root:
+                decision['conversation'] = root
+                decision['prior_offers'] = list(offered)
 
-            return journal.file_receipt(con, decision, request, principal, view, payload, identity)
+            return journal.file_receipt(con, decision, request, principal, view, payload, identity,
+                                        conversation=root)
 
     def receipt(self, ticket, scope, principal, *, clock=None):
         key(scope, 'borough')

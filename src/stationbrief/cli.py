@@ -38,6 +38,7 @@ def arguments():
     record.add_argument('--from', dest='input', required=True)
     record.add_argument('--groups', default='', help='本地操作者声明经过核验的用户组')
     record.add_argument('--subject')
+    record.add_argument('--conversation', help='凭原交班回执续办本班次的下一份清单')
     event = sub.add_parser('publish', help='发布目录或运行规则变更单')
     event.add_argument('--from', dest='input', required=True)
     restore = sub.add_parser('switch', help='切回旧代际并保留当前停用规则')
@@ -72,6 +73,8 @@ def execute(args):
         raw = document(args.input)
         if not isinstance(raw, dict):
             raise InputProblem('expected_object', 'request')
+        if args.conversation:
+            raw = dict(raw, conversation=args.conversation)
         return desk.query(raw, subject_for(args, raw))
     if op == 'seed':
         return desk.seed(args.data)

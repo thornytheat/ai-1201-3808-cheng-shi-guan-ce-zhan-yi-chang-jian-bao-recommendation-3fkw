@@ -10,6 +10,8 @@ class Finding:
     operational: float | None = None
     source: str | None = None
     facts: dict | None = None
+    signature: str = 'pending'
+    prior_severity: float | None = None
 
 
 def number(attributes, field, *, minimum=0, maximum=1e6):
